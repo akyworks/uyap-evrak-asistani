@@ -182,7 +182,7 @@ ctk.set_default_color_theme("blue")
 APP_VERSION = "2.2.0"
 
 # GitHub bilgileri — kendi repo adresinize göre güncelleyin
-GITHUB_REPO_OWNER = "akyworks"          # GitHub kullanıcı adınız
+GITHUB_REPO_OWNER = "akyworks"             # GitHub kuruluş adı
 GITHUB_REPO_NAME  = "uyap-evrak-asistani"  # Repository adı
 
 

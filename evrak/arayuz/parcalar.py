@@ -3,7 +3,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 from .anahtar import Anahtar
-from .cam import Sahne
+from .cam import Golgeli, Sahne
 
 
 def yazi(metin, tur="", sar=False):
@@ -73,11 +73,11 @@ class Kart(QFrame):
 
 def kaydirmali(*kartlar):
     """Kartları alt alta dizen, küçük pencerede kayan sekme gövdesi"""
-    govde = QWidget()
+    govde = Golgeli()
     govde.setObjectName("govde")
     d = QVBoxLayout(govde)
     d.setContentsMargins(20, Sahne.UST, 20, Sahne.ALT)
-    d.setSpacing(14)
+    d.setSpacing(18)
     for k in kartlar:
         k.setMaximumWidth(760)
         satir = QHBoxLayout()          # geniş pencerede ortalanır

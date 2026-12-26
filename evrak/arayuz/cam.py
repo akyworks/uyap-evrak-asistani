@@ -2,13 +2,13 @@
 from PySide6.QtCore import QByteArray, QEasingCurve, QPointF, QRect, QRectF, QSize, Qt, QTimer, QVariantAnimation, Signal
 from PySide6.QtGui import QColor, QImage, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QRadialGradient
 from PySide6.QtSvg import QSvgRenderer
-from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QHBoxLayout, QPushButton, QScrollArea, QSizePolicy,
+from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QFrame, QHBoxLayout, QPushButton, QScrollArea, QSizePolicy,
                                QStackedWidget, QWidget)
 
 from . import tema
 
 # (yatay, dikey, yarıçap) pencere oranı; renk
-_ISIKLAR = {False: ((0.92, 0.02, 0.75, "#CADDF5"), (0.02, 0.98, 0.70, "#D3E9E5"), (0.60, 1.05, 0.55, "#E7E3F0")),
+_ISIKLAR = {False: ((0.92, 0.02, 0.75, "#BACBE0"), (0.02, 0.98, 0.70, "#BFD3D2"), (0.60, 1.05, 0.55, "#CCCBDC")),
             True: ((0.92, 0.02, 0.75, "#17375F"), (0.02, 0.98, 0.70, "#0E3A3F"), (0.60, 1.05, 0.55, "#23234A"))}
 
 
@@ -28,6 +28,22 @@ def zemin(boyut: QSize, oran: float) -> QPixmap:
         p.fillRect(QRectF(0, 0, w, h), g)
     p.end()
     return r
+
+
+class Golgeli(QWidget):
+    """İçindeki kartların altına yumuşak gölge çizer; gündüz görünümünde kartlar zeminden ayrılsın"""
+
+    def paintEvent(self, _):
+        if tema.koyu_mu():
+            return
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QColor(20, 35, 60, 3))
+        for k in self.findChildren(QFrame, "kart", Qt.FindChildOption.FindDirectChildrenOnly):
+            r = QRectF(k.geometry())
+            for i in range(1, 11):
+                p.drawRoundedRect(r.adjusted(-i + 2, -i + 6, i - 2, i + 2), 20 + i, 20 + i)
 
 
 def _yuvarlak(r: QRectF) -> QPainterPath:

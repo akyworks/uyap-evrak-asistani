@@ -6,11 +6,11 @@ from PySide6.QtGui import QColor, QGuiApplication, QPalette
 from PySide6.QtWidgets import QApplication
 
 # Sekiz haneli renklerde ilk iki hane saydamlıktır (#AARRGGBB)
-ACIK = dict(zemin="#EEF2F7", yuzey="#FFFFFF", panel="#99FFFFFF", cam="#80FFFFFF", mercek="#E6FFFFFF",
-            yuzey2="#0F1E3A5F", cizgi="#1F1E3A5F", yazi="#0F172A", soluk="#4F5B6D", pasif="#8D99A9",
-            vurgu="#2563EB", vurgu_koyu="#1D4ED8", vurgu_yazi="#FFFFFF", secim="#242563EB",
+ACIK = dict(zemin="#C3CCD7", yuzey="#EDF0F3", panel="#EBECF0", yan="#DDE3E9", kenar="#242B3F58", cam="#A6EDF1F5",
+            mercek="#F9FBFC", yuzey2="#1C2B3F58", cizgi="#332B3F58", yazi="#0F172A", soluk="#475468",
+            pasif="#7C899B", vurgu="#2559C7", vurgu_koyu="#1D479F", vurgu_yazi="#FFFFFF", secim="#2E2559C7",
             iyi="#166534", uyari="#92400E")
-KOYU = dict(zemin="#0B1220", yuzey="#172033", panel="#0FFFFFFF", cam="#8C1A2438", mercek="#2EFFFFFF",
+KOYU = dict(zemin="#0B1220", yuzey="#172033", panel="#0FFFFFFF", yan="#0FFFFFFF", kenar="#00000000", cam="#8C1A2438", mercek="#2EFFFFFF",
             yuzey2="#14FFFFFF", cizgi="#24FFFFFF", yazi="#F1F5F9", soluk="#A9B6C9", pasif="#66758C",
             vurgu="#3B82F6", vurgu_koyu="#2563EB", vurgu_yazi="#FFFFFF", secim="#4D3B82F6",
             iyi="#86EFAC", uyari="#FCD34D")
@@ -62,7 +62,8 @@ def boya() -> None:
 _QSS = """
 QLabel#baslik { font-size: 15px; font-weight: 600; }
 QLabel#soluk { color: %(soluk)s; }
-QFrame#kart { background: %(panel)s; border: none; border-radius: 20px; }
+QFrame#kart { background: %(panel)s; border: 1px solid %(kenar)s; border-radius: 20px; }
+QFrame#kart[yan="true"] { background: %(yan)s; }
 QScrollArea, QScrollArea > QWidget > QWidget#govde { background: transparent; border: none; }
 
 QPushButton { background: %(yuzey2)s; border: 1px solid transparent; border-radius: 16px; padding: 6px 16px;

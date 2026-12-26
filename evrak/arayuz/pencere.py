@@ -5,14 +5,14 @@ import sys
 from PySide6.QtCore import QByteArray, Qt, QTimer, QUrl
 from PySide6.QtGui import QAction, QDesktopServices, QGuiApplication, QKeySequence, QPainter
 from PySide6.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QMainWindow, QProgressBar, QSplitter,
-                               QVBoxLayout, QWidget)
+                               QVBoxLayout)
 
 from .. import __version__
 from ..cekirdek import guncelleme
 from ..cekirdek.ayarlar import ayar_kaydet, ayarlari_yukle
 from . import sor, tema
 from .anahtar import TemaAnahtari
-from .cam import Sahne, Secici, SimgeDugme, zemin
+from .cam import Golgeli, Sahne, Secici, SimgeDugme, zemin
 from .isler import IsYonetici
 from .liste import EvrakListesi
 from .parcalar import Kart, dugme, kaydirmali, yazi
@@ -156,12 +156,13 @@ class Pencere(QMainWindow):
         self.sahne.sag.ic.addWidget(self.tema_anahtari)
 
     def _sol(self):
-        dis = QWidget()
-        dis.setMinimumWidth(270)
+        dis = Golgeli()
+        dis.setMinimumWidth(278)
         cevre = QVBoxLayout(dis)
-        cevre.setContentsMargins(14, 14, 0, 14)
+        cevre.setContentsMargins(14, 14, 8, 14)
         panel = QFrame()
         panel.setObjectName("kart")
+        panel.setProperty("yan", True)
         cevre.addWidget(panel)
         d = QVBoxLayout(panel)
         d.setContentsMargins(12, 14, 12, 12)

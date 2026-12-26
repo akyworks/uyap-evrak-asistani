@@ -6,10 +6,10 @@ from PySide6.QtGui import QColor, QGuiApplication, QPalette
 from PySide6.QtWidgets import QApplication
 
 # Sekiz haneli renklerde ilk iki hane saydamlıktır (#AARRGGBB)
-ACIK = dict(zemin="#DED6C9", yuzey="#F5F1EA", panel="#A6FCFAF5", yan="#85FCFAF5", kenar="#73FFFFFF",
-            cam="#8CFBF8F2", mercek="#F2FFFFFF", yuzey2="#1A4A4438", cizgi="#304A4438", yazi="#1E1B18",
-            soluk="#544E47", pasif="#8B857C", vurgu="#2559B8", vurgu_koyu="#1D4794", vurgu_yazi="#FFFFFF",
-            secim="#332559B8", iyi="#14582F", uyari="#92400E")
+ACIK = dict(zemin="#CDD5DF", yuzey="#F1F4F7", panel="#A6F9FBFD", yan="#85F9FBFD", kenar="#73FFFFFF",
+            cam="#8CF6F9FC", mercek="#F2FFFFFF", yuzey2="#1A33455E", cizgi="#3033455E", yazi="#0F172A",
+            soluk="#465266", pasif="#7C899B", vurgu="#2559C7", vurgu_koyu="#1D479F", vurgu_yazi="#FFFFFF",
+            secim="#332559C7", iyi="#14582F", uyari="#92400E")
 KOYU = dict(zemin="#0B1220", yuzey="#172033", panel="#0FFFFFFF", yan="#0FFFFFFF", kenar="#00000000", cam="#8C1A2438", mercek="#2EFFFFFF",
             yuzey2="#14FFFFFF", cizgi="#24FFFFFF", yazi="#F1F5F9", soluk="#A9B6C9", pasif="#66758C",
             vurgu="#3B82F6", vurgu_koyu="#2563EB", vurgu_yazi="#FFFFFF", secim="#4D3B82F6",

@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QFrame, QHBoxLayou
 from . import tema
 
 # (yatay, dikey, yarıçap) pencere oranı; renk
-_ISIKLAR = {False: ((0.95, 0.0, 0.72, "#AFC6DF"), (0.0, 1.0, 0.68, "#BAD0C4"), (0.66, 1.08, 0.58, "#E3C5B9")),
+_ISIKLAR = {False: ((0.95, 0.0, 0.72, "#A5C2E6"), (0.0, 1.0, 0.68, "#AFD0CC"), (0.66, 1.08, 0.58, "#CDC2E2")),
             True: ((0.92, 0.02, 0.75, "#17375F"), (0.02, 0.98, 0.70, "#0E3A3F"), (0.60, 1.05, 0.55, "#23234A"))}
 
 

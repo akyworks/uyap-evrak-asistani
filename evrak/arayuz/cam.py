@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QFrame, QHBoxLayou
 from . import tema
 
 # (yatay, dikey, yarıçap) pencere oranı; renk
-_ISIKLAR = {False: ((0.92, 0.02, 0.75, "#BACBE0"), (0.02, 0.98, 0.70, "#BFD3D2"), (0.60, 1.05, 0.55, "#CCCBDC")),
+_ISIKLAR = {False: ((0.92, 0.02, 0.75, "#DCCDB4"), (0.02, 0.98, 0.70, "#C9CDBB"), (0.60, 1.05, 0.55, "#D9C8BE")),
             True: ((0.92, 0.02, 0.75, "#17375F"), (0.02, 0.98, 0.70, "#0E3A3F"), (0.60, 1.05, 0.55, "#23234A"))}
 
 
@@ -39,7 +39,7 @@ class Golgeli(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QColor(20, 35, 60, 3))
+        p.setBrush(QColor(0, 0, 0, 4))
         for k in self.findChildren(QFrame, "kart", Qt.FindChildOption.FindDirectChildrenOnly):
             r = QRectF(k.geometry())
             for i in range(1, 11):
@@ -103,7 +103,7 @@ class Kapsul(QWidget):
         p.setClipPath(dis.subtracted(govde))
         p.setPen(Qt.PenStyle.NoPen)
         for i in range(1, g, 2):
-            p.setBrush(QColor(0, 10, 30, 9 if tema.koyu_mu() else 3))
+            p.setBrush(QColor(0, 10, 30, 9) if tema.koyu_mu() else QColor(0, 0, 0, 4))
             p.drawPath(_yuvarlak(r.adjusted(-i, -i + 3, i, i + 1 if i < g - 1 else i)))
         p.restore()
         p.setClipPath(govde)

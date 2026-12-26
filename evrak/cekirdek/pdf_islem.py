@@ -1,4 +1,5 @@
 """PDF işlemleri: birleştirme, sıkıştırma, bölme, döndürme, boş sayfa temizleme, kaşe ve filigran."""
+import contextlib
 import datetime
 import io
 import os
@@ -245,8 +246,8 @@ def sikistir(kaynak, hedef, mod=AKILLI, ilerleme=ilerleme_yok) -> dict:
     if not kuculdu:
         with open(kaynak, "rb") as f:
             veri = f.read()
+    ilerleme(n, n)       # son iptal noktası; bundan sonra dosya yazılır
     _bayt_yaz(hedef, veri)
-    ilerleme(n, n)
     return {"kuculdu": kuculdu, "eski_mb": _mb(kaynak), "yeni_mb": _mb(hedef)}
 
 
@@ -257,6 +258,18 @@ def _bayt_yaz(hedef, veri):
     dosyaya_yaz(hedef, yaz)
 
 
+@contextlib.contextmanager
+def _yarim_kalirsa_sil(yollar):
+    """İşlem iptal edilir ya da hata verirse o ana kadar yazılmış parçaları siler."""
+    try:
+        yield
+    except BaseException:
+        for yol in yollar:
+            if os.path.exists(yol):
+                os.remove(yol)
+        raise
+
+
 def boyuta_gore_bol(kaynak, klasor, sinir_mb, ilerleme=ilerleme_yok) -> list:
     """Her parça sınırın altında kalır. [(yol, MB, sınırı aşıyor mu)] döner; tek başına sınırı aşan sayfa
     ayrı parça olur ve işaretlenir."""
@@ -264,8 +277,8 @@ def boyuta_gore_bol(kaynak, klasor, sinir_mb, ilerleme=ilerleme_yok) -> list:
         raise IslemHatasi("Parça boyutu sıfırdan büyük olmalı.")
     sinir = int(sinir_mb * MB)
     kok = os.path.splitext(os.path.basename(kaynak))[0]
-    parcalar = []
-    with pdf_ac(kaynak) as doc:
+    parcalar, yazilan = [], []
+    with pdf_ac(kaynak) as doc, _yarim_kalirsa_sil(yazilan):
         n = len(doc)
 
         def paketle(bas, son):
@@ -291,6 +304,7 @@ def boyuta_gore_bol(kaynak, klasor, sinir_mb, ilerleme=ilerleme_yok) -> list:
                 deneme = (alt + ust) // 2
             yol = bos_ad(klasor, f"{kok}_parca_{len(parcalar) + 1}.pdf")
             _bayt_yaz(yol, veri)
+            yazilan.append(yol)
             parcalar.append((yol, len(veri) / MB, asti))
             tahmin = iyi - bas + 1
             bas = iyi + 1
@@ -301,12 +315,13 @@ def boyuta_gore_bol(kaynak, klasor, sinir_mb, ilerleme=ilerleme_yok) -> list:
 def sayfa_sayfa_bol(kaynak, klasor, ilerleme=ilerleme_yok) -> list:
     kok = os.path.splitext(os.path.basename(kaynak))[0]
     yollar = []
-    with pdf_ac(kaynak) as doc:
+    with pdf_ac(kaynak) as doc, _yarim_kalirsa_sil(yollar):
         for i in range(len(doc)):
             with pymupdf.open() as tek:
                 tek.insert_pdf(doc, from_page=i, to_page=i)
-                yollar.append(bos_ad(klasor, f"{kok}_sayfa_{i + 1}.pdf"))
-                pdf_kaydet(tek, yollar[-1])
+                yol = bos_ad(klasor, f"{kok}_sayfa_{i + 1}.pdf")
+                pdf_kaydet(tek, yol)
+                yollar.append(yol)
             ilerleme(i + 1, len(doc))
     return yollar
 

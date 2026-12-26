@@ -280,6 +280,24 @@ def test_boyuta_gore_bolme(k):
     assert len(os.listdir(k("c"))) == 9       # ilk bölmenin dosyalarının üzerine yazılmadı
 
 
+@pytest.mark.parametrize("nerede", [2, 4])
+def test_iptal_edilen_islem_dosya_birakmaz(k, nerede):
+    p = pdf_yap(k("a.pdf"), [["bir"], ["iki"], ["üç"], ["dört"]])
+    os.mkdir(k("c"))
+
+    def iptal(yapilan, toplam):
+        if yapilan >= nerede:
+            raise ortak.IptalEdildi
+    for islem in (lambda: pdf_islem.boyuta_gore_bol(p, k("c"), 0.001, iptal),
+                  lambda: pdf_islem.sayfa_sayfa_bol(p, k("c"), iptal),
+                  lambda: pdf_islem.sikistir(p, k("c/s.pdf"), ilerleme=iptal),
+                  lambda: pdf_islem.birlestir([p] * 4, k("c/b.pdf"), ilerleme=iptal),
+                  lambda: karartma.karart(p, k("c/k.pdf"), kelimeler=["bir"], ilerleme=iptal)):
+        with pytest.raises(ortak.IptalEdildi):
+            islem()
+        assert os.listdir(k("c")) == []
+
+
 def test_sayfa_islemleri(k):
     p = pdf_yap(k("a.pdf"), [["bir"], [], ["üç"], ["dört"]])
     assert pdf_islem.bos_sayfalari_bul(p) == [1]

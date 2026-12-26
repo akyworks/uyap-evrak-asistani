@@ -1,0 +1,9 @@
+# UYAP Evrak Asistanı 3.0 (evrak/ klasörü). Windows ve macOS 14+ için ortaktır.
+# Yapay zekâ kütüphanesi paketleme aşamasında eklenecek.
+PySide6-Essentials==6.12.1
+pymupdf==1.28.2
+Pillow==12.3.0
+python_docx==1.2.0
+truststore==0.10.4
+docx2pdf==0.1.8; sys_platform == "darwin"
+pywin32==312; sys_platform == "win32"

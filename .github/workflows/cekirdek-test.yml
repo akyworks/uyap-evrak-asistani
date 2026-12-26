@@ -1,10 +1,10 @@
-# 3.0 çekirdeğinin testleri. Paket üretmez, sürüm yayınlamaz.
-name: Çekirdek testleri
+# 3.0 çekirdeğinin ve arayüzünün testleri. Paket üretmez, sürüm yayınlamaz.
+name: 3.0 testleri
 
 on:
   push:
     branches: [main]
-    paths: ["evrak/**", "testler/**", ".github/workflows/cekirdek-test.yml"]
+    paths: ["evrak/**", "testler/**", "requirements-3.0.txt", ".github/workflows/cekirdek-test.yml"]
   workflow_dispatch:
 
 permissions:
@@ -20,10 +20,11 @@ jobs:
     timeout-minutes: 15
     env:
       PYTHONUTF8: "1"
+      QT_QPA_PLATFORM: offscreen
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install pymupdf==1.28.2 Pillow==12.3.0 python_docx==1.2.0 docx2pdf==0.1.8 pytest
+      - run: python -m pip install -r requirements-3.0.txt pytest
       - run: python -m pytest -q testler

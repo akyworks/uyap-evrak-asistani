@@ -362,7 +362,7 @@ def _ai_alt_surec(argumanlar, zaman_asimi):
     fd, cikti = tempfile.mkstemp(suffix=".json")
     os.close(fd)
     try:
-        subprocess.run(uygulama_komutu() + list(argumanlar) + [cikti], timeout=zaman_asimi,
+        subprocess.run(uygulama_komutu() + list(argumanlar) + [cikti], timeout=zaman_asimi, cwd=kaynak_yolu(""),
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
                        creationflags=0x08000000 if os.name == "nt" else 0)   # CREATE_NO_WINDOW
         if os.path.getsize(cikti) > 0:

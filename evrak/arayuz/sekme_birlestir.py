@@ -2,10 +2,11 @@
 import os
 
 from PySide6.QtCore import QLocale
-from PySide6.QtWidgets import QButtonGroup, QCheckBox, QComboBox, QDoubleSpinBox, QLineEdit, QRadioButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QDoubleSpinBox, QLineEdit, QVBoxLayout, QWidget
 
 from ..cekirdek import pdf_islem
 from . import sor
+from .cam import Secici
 from .parcalar import Kart, dugme, kaydirmali, yazi
 
 PDF = ("PDF", ".pdf")
@@ -21,45 +22,33 @@ class BirlestirSekmesi(QWidget):
         self.p = pencere
         a = pencere.ayarlar
 
-        k = Kart("Listedeki evrakları birleştir", "PDF, TIFF ve görseller soldaki sırayla tek PDF olur.")
-        self.numara = k.anahtar("Sayfa numarası bas")
+        k = Kart("Evrakları birleştir", "Listedeki sırayla tek PDF olur.")
+        self.numara = k.anahtar("Sayfa numarası")
         self.on_ek = QLineEdit("EK-1")
-        self.on_ek.setMaximumWidth(220)
+        self.on_ek.setMaximumWidth(160)
         self.on_ek.setAccessibleName("Sayfa numarası ön eki")
         self.numara_ornek = yazi("", "soluk")
-        k.satir("Ön ek", self.on_ek, self.numara_ornek, None)
-        k.ayrac()
-        self.fihrist = k.anahtar("Ek listesi ekle", bool(a["fihrist_aktif"]))
+        k.acilan(self.numara, self.on_ek, self.numara_ornek, None)
+        self.fihrist = k.anahtar("Ek listesi", bool(a["fihrist_aktif"]))
         self.fihrist_baslik = QLineEdit(a["fihrist_baslik"])
         self.fihrist_baslik.setAccessibleName("Ek listesi başlığı")
-        self.fihrist_konum = QComboBox()
-        self.fihrist_konum.addItems(["Başa", "Sona"])
-        self.fihrist_konum.setCurrentText(a["fihrist_konum"])
-        self.fihrist_konum.setAccessibleName("Ek listesinin yeri")
-        k.satir("Başlık", self.fihrist_baslik, "Yeri", self.fihrist_konum)
-        k.ayrac()
-        self.resme_cevir = QCheckBox("Dosyayı küçültmek için sayfaları resme çevir (yazılar seçilemez olur)")
+        self.fihrist_konum = Secici(["Başa", "Sona"])
+        self.fihrist_konum.sec(int(a["fihrist_konum"] == "Sona"))
+        k.acilan(self.fihrist, self.fihrist_baslik, self.fihrist_konum)
+        self.resme_cevir = k.anahtar("Küçült: sayfaları resme çevir, yazılar seçilemez olur")
         self.birlestir_dugme = dugme("Birleştir", self.birlestir, ana=True)
-        self.ozet = yazi("", "soluk")
-        k.satir(self.resme_cevir, None)
-        k.satir(self.ozet, None, self.birlestir_dugme)
+        self.ozet = yazi("", "soluk", True)
+        k.satir(self.ozet, self.birlestir_dugme).setStretch(0, 1)
 
-        k2 = Kart("Seçili PDF'i sıkıştır")
-        self.sikistir_dosya = yazi("", "soluk")
-        k2.satir(self.sikistir_dosya)
-        self.akilli = QRadioButton("Akıllı: yazılar aynen kalır, görseller küçülür")
-        self.agresif = QRadioButton("Agresif: her sayfa resme çevrilir, taranmış evrak için")
-        self.akilli.setChecked(True)
-        self._grup = QButtonGroup(self)
-        for d in (self.akilli, self.agresif):
-            self._grup.addButton(d)
-            k2.satir(d, None)
+        k2 = Kart("Sıkıştır", " ")
+        self.sikistir_dosya = k2.aciklama
+        self.yontem = Secici(["Akıllı", "Agresif"])
+        self.yontem_aciklama = yazi("", "soluk", True)
         self.sikistir_dugme = dugme("Sıkıştır", self.sikistir)
-        k2.satir(None, self.sikistir_dugme)
+        k2.satir(self.yontem, self.yontem_aciklama, self.sikistir_dugme).setStretch(1, 1)
 
-        k3 = Kart("Seçili PDF'i MB sınırına göre böl", "Sayfalar bölünmez; her parça sınırın altında kalır.")
-        self.bol_dosya = yazi("", "soluk")
-        k3.satir(self.bol_dosya)
+        k3 = Kart("Boyuta göre böl", " ")
+        self.bol_dosya = k3.aciklama
         self.sinir = QDoubleSpinBox()
         self.sinir.setLocale(QLocale(QLocale.Language.Turkish))
         self.sinir.setRange(0.1, 1000)
@@ -71,7 +60,7 @@ class BirlestirSekmesi(QWidget):
         self.sinir.setFixedWidth(90)
         self.sinir.setAccessibleName("Parça sınırı")
         self.bol_dugme = dugme("Böl", self.bol)
-        k3.satir("Her parça en çok", self.sinir, yazi("UYAP için 9,5 MB önerilir", "soluk"), None, self.bol_dugme)
+        k3.satir(self.sinir, yazi("Parça sınırı. UYAP için 9,5 MB önerilir.", "soluk"), None, self.bol_dugme)
 
         d = QVBoxLayout(self)
         d.setContentsMargins(0, 0, 0, 0)
@@ -79,9 +68,9 @@ class BirlestirSekmesi(QWidget):
 
         self.numara.toggled.connect(self.yenile)
         self.on_ek.textChanged.connect(self.yenile)
-        self.fihrist.toggled.connect(self.yenile)
+        self.yontem.degisti.connect(self.yenile)
         self.fihrist.toggled.connect(lambda v: pencere.ayar("fihrist_aktif", v))
-        self.fihrist_konum.currentTextChanged.connect(lambda v: pencere.ayar("fihrist_konum", v))
+        self.fihrist_konum.degisti.connect(lambda i: pencere.ayar("fihrist_konum", ("Başa", "Sona")[i]))
         self.fihrist_baslik.editingFinished.connect(
             lambda: pencere.ayar("fihrist_baslik", self.fihrist_baslik.text().strip() or "EK LİSTESİ"))
 
@@ -89,11 +78,10 @@ class BirlestirSekmesi(QWidget):
         yollar, mesgul = self.p.liste.yollar(), self.p.isler.calisiyor
         disarida = len(pdf_islem.birlestirilemeyenler(yollar))
         girecek = len(yollar) - disarida
-        self.on_ek.setEnabled(self.numara.isChecked())
         on_ek = self.on_ek.text().strip()
         self.numara_ornek.setText(f"Örnek: {on_ek + ' | ' if on_ek else ''}Sayfa 1 / 5")
-        self.fihrist_baslik.setEnabled(self.fihrist.isChecked())
-        self.fihrist_konum.setEnabled(self.fihrist.isChecked())
+        self.yontem_aciklama.setText("Taranmış evrak için. Her sayfa resme çevrilir." if self.yontem.sira()
+                                     else "Yazılar aynen kalır, görseller küçülür.")
         self.ozet.setText("Soldan evrak ekleyin" if not yollar else f"{girecek} evrak birleştirilecek"
                           + (f", {disarida} evrak dışarıda kalacak (UDF, Word)" if disarida else ""))
         self.birlestir_dugme.setEnabled(girecek > 0 and not mesgul)
@@ -122,7 +110,7 @@ class BirlestirSekmesi(QWidget):
             return
         ayar = dict(mod=pdf_islem.AGRESIF if self.resme_cevir.isChecked() else pdf_islem.AKILLI,
                     numara=self.numara.isChecked(), numara_on_ek=self.on_ek.text(), ek_listesi=self.fihrist.isChecked(),
-                    ek_basligi=self.fihrist_baslik.text(), ek_sona=self.fihrist_konum.currentText() == "Sona")
+                    ek_basligi=self.fihrist_baslik.text(), ek_sona=self.fihrist_konum.sira() == 1)
         n = len(yollar)
 
         def tamam(r):
@@ -136,7 +124,7 @@ class BirlestirSekmesi(QWidget):
         hedef = sor.kaydet_yeri(self.p, "Sıkıştırılmış PDF'i kaydet", self.p.yaninda(kaynak, "kucuk_"), PDF)
         if not hedef:
             return
-        mod = pdf_islem.AGRESIF if self.agresif.isChecked() else pdf_islem.AKILLI
+        mod = pdf_islem.AGRESIF if self.yontem.sira() else pdf_islem.AKILLI
 
         def tamam(r):
             if r["kuculdu"]:

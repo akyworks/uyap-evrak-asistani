@@ -1,9 +1,10 @@
 """Ana pencere."""
 import os
+import sys
 
 from PySide6.QtCore import QByteArray, Qt, QTimer, QUrl
-from PySide6.QtGui import QAction, QDesktopServices, QGuiApplication, QKeySequence
-from PySide6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QMainWindow, QProgressBar, QSplitter, QTabWidget,
+from PySide6.QtGui import QAction, QDesktopServices, QGuiApplication, QKeySequence, QPainter
+from PySide6.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QMainWindow, QProgressBar, QSplitter,
                                QVBoxLayout, QWidget)
 
 from .. import __version__
@@ -11,12 +12,11 @@ from ..cekirdek import guncelleme
 from ..cekirdek.ayarlar import ayar_kaydet, ayarlari_yukle
 from . import sor, tema
 from .anahtar import TemaAnahtari
+from .cam import Sahne, Secici, SimgeDugme, zemin
 from .isler import IsYonetici
 from .liste import EvrakListesi
 from .parcalar import Kart, dugme, kaydirmali, yazi
 from .sekme_birlestir import BirlestirSekmesi
-
-HAZIRLANIYOR = "Bu işlem yeni sürüme henüz taşınmadı"
 
 # 4. aşamada bağlanacak işlemler: sekme → [(kart başlığı, [(işlem, açıklama)])]
 BEKLEYEN = {
@@ -95,35 +95,38 @@ class AyarlarPenceresi(QDialog):
 class Pencere(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("UYAP Evrak Asistanı")
+        self.setWindowTitle("UYAP Evrak Asistanı 3.0 deneme")
         self.setMinimumSize(940, 600)
         self.setAcceptDrops(True)
         self.ayarlar = ayarlari_yukle()
         self.isler = IsYonetici(self)
         self._sonuc_yolu = self._sonuc_url = ""
 
+        self._zemin = None
+        if sys.platform == "darwin":       # zemin başlık çubuğunun altında da sürsün
+            self.setWindowFlag(Qt.WindowType.ExpandedClientAreaHint)
+            self.setWindowFlag(Qt.WindowType.NoTitleBarBackgroundHint)
+
         self.liste = EvrakListesi()
-        self.sekmeler = QTabWidget()
-        self.sekmeler.setDocumentMode(True)
+        self.sahne = Sahne(self)
+        self.sekmeler = Secici(["Birleştir", *BEKLEYEN], ray=False)
+        self.sekmeler.degisti.connect(self.sahne.yigin.setCurrentIndex)
+        self.sahne.ust.ic.addWidget(self.sekmeler)
         self.birlestir = BirlestirSekmesi(self)
-        self.sekmeler.addTab(self.birlestir, "Birleştir")
-        for ad, kartlar in BEKLEYEN.items():
-            self.sekmeler.addTab(self._bekleyen_sekme(kartlar), ad)
+        self.sahne.sayfa_ekle(self.birlestir)
+        for kartlar in BEKLEYEN.values():
+            self.sahne.sayfa_ekle(self._bekleyen_sekme(kartlar))
+        self._sag_ust()
+        self._durum_kapsulu()
 
         orta = QSplitter()
         orta.setChildrenCollapsible(False)
+        orta.setHandleWidth(4)
         orta.addWidget(self._sol())
-        orta.addWidget(self.sekmeler)
+        orta.addWidget(self.sahne)
         orta.setStretchFactor(1, 1)
-        orta.setSizes([330, 850])
-        govde = QWidget()
-        d = QVBoxLayout(govde)
-        d.setContentsMargins(0, 0, 0, 0)
-        d.setSpacing(0)
-        d.addWidget(self._ust())
-        d.addWidget(orta, 1)
-        d.addWidget(self._alt())
-        self.setCentralWidget(govde)
+        orta.setSizes([320, 860])
+        self.setCentralWidget(orta)
         self._menu()
 
         self.liste.degisti.connect(self.yenile)
@@ -138,68 +141,64 @@ class Pencere(QMainWindow):
         self.resize(1180, 760)
         if self.ayarlar.get("pencere_3"):
             self.restoreGeometry(QByteArray.fromBase64(self.ayarlar["pencere_3"].encode()))
-        self.ekle_dugme.setFocus()
+        self.liste.setFocus()
         self.yenile()
         if self.ayarlar["otomatik_guncelleme_kontrol"]:
             QTimer.singleShot(3000, self._sessiz_guncelleme)
 
     # ---------------------------------------------------------------- parçalar
-    def _ust(self):
-        u = QWidget()
-        u.setObjectName("ust")
-        d = QHBoxLayout(u)
-        d.setContentsMargins(20, 10, 16, 10)
-        d.setSpacing(12)
-        d.addWidget(yazi("UYAP Evrak Asistanı", "marka"))
-        d.addWidget(yazi("3.0 deneme", "rozet"), 0, Qt.AlignmentFlag.AlignVCenter)
-        d.addStretch(1)
-        d.addWidget(dugme("Ayarlar", self.ayarlar_ac))
+    def _sag_ust(self):
         self.tema_anahtari = TemaAnahtari()
         self.tema_anahtari.setAccessibleName("Koyu tema")
         self.tema_anahtari.setChecked(tema.koyu_mu())
         self.tema_anahtari.clicked.connect(lambda v: self.tema_degistir("Dark" if v else "Light"))
-        d.addWidget(self.tema_anahtari)
-        return u
+        self.sahne.sag.ic.addWidget(SimgeDugme("ayar", "Ayarlar", self.ayarlar_ac))
+        self.sahne.sag.ic.addWidget(self.tema_anahtari)
 
     def _sol(self):
-        s = QWidget()
-        s.setMinimumWidth(280)
-        d = QVBoxLayout(s)
-        d.setContentsMargins(16, 14, 8, 14)
+        dis = QWidget()
+        dis.setMinimumWidth(270)
+        cevre = QVBoxLayout(dis)
+        cevre.setContentsMargins(14, 14, 0, 14)
+        panel = QFrame()
+        panel.setObjectName("kart")
+        cevre.addWidget(panel)
+        d = QVBoxLayout(panel)
+        d.setContentsMargins(12, 14, 12, 12)
         d.setSpacing(10)
         ust = QHBoxLayout()
-        ust.addWidget(yazi("Evraklar", "baslik"))
-        ust.addStretch(1)
-        self.adet = yazi("", "soluk")
+        ust.setContentsMargins(6, 0, 0, 0)
+        self.adet = yazi("Evraklar", "baslik")
         ust.addWidget(self.adet)
+        ust.addStretch(1)
+        self.temizle = dugme("Temizle", self._temizle)
+        self.temizle.setObjectName("yalin")
+        ust.addWidget(self.temizle)
         d.addLayout(ust)
         d.addWidget(self.liste, 1)
-        self.ekle_dugme = dugme("Dosya ekle", self.dosya_ekle)
-        d.addWidget(self.ekle_dugme)
         alt = QHBoxLayout()
-        alt.setSpacing(6)
-        self.yukari = dugme("Yukarı", lambda: self.liste.tasi(-1))
-        self.asagi = dugme("Aşağı", lambda: self.liste.tasi(1))
-        self.kaldir = dugme("Kaldır", self.liste.secileni_kaldir)
-        self.temizle = dugme("Temizle", self._temizle)
-        for b in (self.yukari, self.asagi, self.kaldir, self.temizle):
-            b.setStyleSheet("padding-left: 6px; padding-right: 6px;")
-            alt.addWidget(b, 1)
+        alt.setSpacing(4)
+        self.ekle_dugme = dugme("Dosya ekle", self.dosya_ekle)
+        alt.addWidget(self.ekle_dugme, 1)
+        alt.addSpacing(4)
+        self.yukari = SimgeDugme("yukari", "Yukarı taşı", lambda: self.liste.tasi(-1))
+        self.asagi = SimgeDugme("asagi", "Aşağı taşı", lambda: self.liste.tasi(1))
+        self.kaldir = SimgeDugme("kaldir", "Listeden kaldır", self.liste.secileni_kaldir)
+        for b in (self.yukari, self.asagi, self.kaldir):
+            alt.addWidget(b)
         d.addLayout(alt)
-        return s
+        return dis
 
-    def _alt(self):
-        a = QWidget()
-        a.setObjectName("alt")
-        a.setFixedHeight(50)
-        d = QHBoxLayout(a)
-        d.setContentsMargins(20, 6, 16, 6)
-        d.setSpacing(12)
+    def _durum_kapsulu(self):
+        """Yalnızca söyleyecek bir şey varken altta beliren cam"""
+        d = self.sahne.alt.ic
+        d.setContentsMargins(*(m + n for m, n in zip((19, 19, 19, 19), (13, 0, 0, 0))))
         self.durum = QLabel()
         self.durum.setTextFormat(Qt.TextFormat.PlainText)
+        self.durum.setMinimumHeight(34)
         self.cubuk = QProgressBar()
         self.cubuk.setTextVisible(False)
-        self.cubuk.setFixedWidth(220)
+        self.cubuk.setFixedWidth(160)
         self.iptal = dugme("İptal", self._iptal_et)
         self.ac_dugme = dugme("Aç", lambda: sor.ac(self._sonuc_yolu))
         self.goster_dugme = dugme("Klasörde göster", lambda: sor.klasorde_goster(self._sonuc_yolu))
@@ -207,27 +206,23 @@ class Pencere(QMainWindow):
         d.addWidget(self.durum, 1)
         for w in (self.cubuk, self.iptal, self.ac_dugme, self.goster_dugme, self.surum_dugme):
             d.addWidget(w)
-        self.sonuc("Hazır")
+        d.addSpacing(8)
+        self._gizle = QTimer(self, singleShot=True, interval=6000)
+        self._gizle.timeout.connect(self.sahne.alt.hide)
         self.cubuk.hide()
         self.iptal.hide()
-        return a
+        self.sonuc("")
 
     def _bekleyen_sekme(self, kartlar):
         sonuc = []
         for baslik, isler in kartlar:
             k = Kart(baslik)
-            for n, (ad, aciklama) in enumerate(isler):
-                if n:
-                    k.ayrac()
+            for ad, aciklama in isler:
                 metin = QVBoxLayout()
                 metin.setSpacing(2)
                 metin.addWidget(yazi(ad))
                 metin.addWidget(yazi(aciklama, "soluk", True))
-                b = dugme("Başlat")
-                b.setEnabled(False)
-                b.setToolTip(HAZIRLANIYOR)
-                b.setAccessibleName(ad)
-                k.satir(b).insertLayout(0, metin, 1)
+                k.satir(yazi("Hazırlanıyor", "soluk")).insertLayout(0, metin, 1)
             sonuc.append(k)
         return kaydirmali(*sonuc)
 
@@ -262,12 +257,13 @@ class Pencere(QMainWindow):
 
     def yenile(self):
         n, secili = self.liste.count(), bool(self.liste.selectedItems())
-        self.adet.setText(f"{n} evrak" if n else "")
+        self.adet.setText(f"{n} evrak" if n else "Evraklar")
         for b in (self.yukari, self.asagi):
             b.setEnabled(secili and n > 1)
         self.kaldir.setEnabled(secili)
         self.temizle.setEnabled(n > 0)
         self.birlestir.yenile()
+        self.sahne.tazele()
 
     def sonuc(self, metin, yol="", url=""):
         """Alt çubukta sonucu ve varsa dosyayı açan düğmeleri gösterir."""
@@ -276,6 +272,10 @@ class Pencere(QMainWindow):
         self.ac_dugme.setVisible(bool(yol) and not os.path.isdir(yol))
         self.goster_dugme.setVisible(bool(yol))
         self.surum_dugme.setVisible(bool(url))
+        self.sahne.alt.setVisible(bool(metin))
+        self.sahne.yerlestir()
+        # Düğmesi olmayan kısa bilgiler kendiliğinden kaybolur
+        self._gizle.stop() if yol or url or self.isler.calisiyor else self._gizle.start()
 
     def yeni_surum_bildir(self, r):
         self.sonuc(f"Yeni sürüm var: {r['surum']}", url=r["url"])
@@ -287,6 +287,7 @@ class Pencere(QMainWindow):
         self.cubuk.show()
         self.iptal.setEnabled(True)
         self.iptal.show()
+        self.sahne.yerlestir()
         self.yenile()
 
     def _is_ilerledi(self, yapilan, toplam):
@@ -298,6 +299,7 @@ class Pencere(QMainWindow):
             self.cubuk.setRange(0, toplam)
             self.cubuk.setValue(yapilan)
             self.durum.setText(f"{self._is_adi}: {yapilan} / {toplam}")
+        self.sahne.yerlestir()
 
     def _is_bitti(self):
         self.cubuk.hide()
@@ -341,7 +343,10 @@ class Pencere(QMainWindow):
         self._tema_degisti()
 
     def _tema_degisti(self, *_):
+        self._zemin = None
         tema.boya()
+        self.update()
+        self.sahne.yerlestir()
         self.tema_anahtari.setChecked(tema.koyu_mu())
 
     def _sessiz_guncelleme(self):
@@ -354,6 +359,14 @@ class Pencere(QMainWindow):
         self._guncelleme_isi.baslat("", lambda _: guncelleme.yeni_surum(), goster)
 
     # ---------------------------------------------------------------- pencere olayları
+    def zemin_resmi(self):
+        if self._zemin is None or self._zemin.deviceIndependentSize().toSize() != self.size():
+            self._zemin = zemin(self.size(), self.devicePixelRatioF())
+        return self._zemin
+
+    def paintEvent(self, _):
+        QPainter(self).drawPixmap(0, 0, self.zemin_resmi())
+
     def dragEnterEvent(self, e):
         if any(u.isLocalFile() for u in e.mimeData().urls()):
             e.setDropAction(Qt.DropAction.CopyAction)

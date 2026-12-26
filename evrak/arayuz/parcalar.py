@@ -3,6 +3,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 from .anahtar import Anahtar
+from .cam import Sahne
 
 
 def yazi(metin, tur="", sar=False):
@@ -28,13 +29,14 @@ class Kart(QFrame):
         super().__init__()
         self.setObjectName("kart")
         self.ic = QVBoxLayout(self)
-        self.ic.setContentsMargins(20, 16, 20, 16)
-        self.ic.setSpacing(12)
+        self.ic.setContentsMargins(24, 20, 24, 20)
+        self.ic.setSpacing(14)
         ust = QVBoxLayout()
         ust.setSpacing(3)
         ust.addWidget(yazi(baslik, "baslik"))
-        if aciklama:
-            ust.addWidget(yazi(aciklama, "soluk", True))
+        self.aciklama = yazi(aciklama, "soluk", True)
+        ust.addWidget(self.aciklama)
+        self.aciklama.setVisible(bool(aciklama))
         self.ic.addLayout(ust)
 
     def satir(self, *ogeler):
@@ -56,10 +58,17 @@ class Kart(QFrame):
         self.satir(metin, None, a)
         return a
 
-    def ayrac(self):
-        c = QFrame()
-        c.setObjectName("ayrac")
-        self.ic.addWidget(c)
+    def acilan(self, anahtar, *ogeler):
+        """Yalnızca anahtar açıkken görünen ayrıntı satırı"""
+        w = QWidget()
+        self.ic.addWidget(w)
+        s = self.satir(*ogeler)
+        self.ic.removeItem(s)
+        s.setParent(None)
+        s.setContentsMargins(0, 0, 0, 4)
+        w.setLayout(s)
+        w.setVisible(anahtar.isChecked())
+        anahtar.toggled.connect(w.setVisible)
 
 
 def kaydirmali(*kartlar):
@@ -67,14 +76,21 @@ def kaydirmali(*kartlar):
     govde = QWidget()
     govde.setObjectName("govde")
     d = QVBoxLayout(govde)
-    d.setContentsMargins(20, 18, 20, 18)
+    d.setContentsMargins(20, Sahne.UST, 20, Sahne.ALT)
     d.setSpacing(14)
     for k in kartlar:
-        k.setMaximumWidth(860)
-        d.addWidget(k)
+        k.setMaximumWidth(760)
+        satir = QHBoxLayout()          # geniş pencerede ortalanır
+        satir.addStretch(1)
+        satir.addWidget(k, 1000)
+        satir.addStretch(1)
+        d.addLayout(satir)
     d.addStretch(1)
     alan = QScrollArea()
     alan.setWidgetResizable(True)
     alan.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
     alan.setWidget(govde)
+    # Kaydırma çubuğu belirince kartlar yana oynamasın
+    alan.verticalScrollBar().rangeChanged.connect(
+        lambda _, son: d.setContentsMargins(20, Sahne.UST, 8 if son else 20, Sahne.ALT))
     return alan

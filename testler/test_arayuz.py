@@ -191,3 +191,35 @@ def test_surum_karsilastirma():
     s = guncelleme.surum_sayilari
     assert s("3.0.0") > s("2.2.0") and s("3.10.0") > s("3.9.1") and s("3.0.0") == s("v3.0.0")
 
+
+
+@pytest.mark.parametrize("en", [940, 1500])
+def test_yuzen_parcalar_ust_uste_binmez(app, p, dosyalar, en):
+    p.resize(en, 600)
+    p.dosyalari_ekle([dosyalar("ek2.pdf")])
+    p.sonuc("x" * 40, dosyalar("ek2.pdf"))
+    app.processEvents()
+    s = p.sahne
+    pay = 2 * s.ust.GOLGE
+    assert s.ust.x() + s.ust.width() - pay < s.sag.x() and s.ust.x() + s.ust.GOLGE >= 0
+    assert s.alt.isVisible() and s.alt.x() >= 0 and s.alt.x() + s.alt.width() <= s.width()
+
+
+def test_sekmeler_ve_acilan_ayrintilar(app, p):
+    for i in (3, 1, 0):
+        p.sekmeler.sec(i)
+        assert p.sahne.yigin.currentIndex() == i
+    p.birlestir.numara.setChecked(False)
+    assert not p.birlestir.on_ek.isVisible()
+    p.birlestir.numara.setChecked(True)
+    assert p.birlestir.on_ek.isVisible()
+    p.birlestir.fihrist_konum.sec(1)
+    assert ayarlari_yukle()["fihrist_konum"] == "Sona"
+    p.birlestir.fihrist_konum.sec(0)
+
+
+def test_kisa_bilgi_kendiliginden_kaybolur(app, p):
+    p._gizle.setInterval(10)
+    p.sonuc("5 evrak eklendi.")
+    assert p.sahne.alt.isVisible()
+    bekle(app, lambda: not p.sahne.alt.isVisible())

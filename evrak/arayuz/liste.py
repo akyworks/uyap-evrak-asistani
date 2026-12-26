@@ -34,24 +34,29 @@ class _Cizici(QStyledItemDelegate):
     def paint(self, p, secenek, sira):
         p.save()
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        r = secenek.rect.adjusted(6, 3, -6, -1)
+        r = secenek.rect.adjusted(2, 2, -2, -2)
         secili = bool(secenek.state & QStyle.StateFlag.State_Selected)
         if secili or secenek.state & QStyle.StateFlag.State_MouseOver:
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(tema.renk("secim" if secili else "yuzey2"))
-            p.drawRoundedRect(r, 6, 6)
+            p.drawRoundedRect(r, 12, 12)
 
         uz = uzanti(sira.data(YOL))
         tur, renk = tema.TURLER.get(uz, (uz[1:4].upper(), "#475569"))
         rozet = QRect(r.x() + 8, r.y() + (r.height() - 32) // 2, 34, 32)
         p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QColor(renk))
-        p.drawRoundedRect(rozet, 5, 5)
+        renk = QColor(renk)
+        if tema.koyu_mu():
+            renk = renk.lighter(210) if renk.lightness() < 110 else renk.lighter(150)
+        soluk = QColor(renk)
+        soluk.setAlpha(34)
+        p.setBrush(soluk)
+        p.drawRoundedRect(rozet, 9, 9)
         f = QFont(secenek.font)
         f.setPixelSize(11)
         f.setBold(True)
         p.setFont(f)
-        p.setPen(QColor("white"))
+        p.setPen(renk)
         p.drawText(rozet, Qt.AlignmentFlag.AlignCenter, tur)
 
         x, gen = rozet.right() + 10, r.right() - rozet.right() - 18

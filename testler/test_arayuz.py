@@ -194,7 +194,12 @@ def test_surum_karsilastirma():
 
 
 @pytest.mark.parametrize("en", [940, 1500])
-def test_yuzen_parcalar_ust_uste_binmez(app, p, dosyalar, en):
+@pytest.mark.parametrize("punto", [None, 22])
+def test_yuzen_parcalar_ust_uste_binmez(app, p, dosyalar, en, punto):
+    if punto:        # geniş yazı tipi
+        p.sekmeler.setStyleSheet(f"QPushButton {{ font-size: {punto}px; }}")
+        p.sonuc("")
+        app.processEvents()
     p.resize(en, 600)
     p.dosyalari_ekle([dosyalar("ek2.pdf")])
     p.sonuc("x" * 40, dosyalar("ek2.pdf"))

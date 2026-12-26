@@ -179,6 +179,11 @@ class Sahne(QWidget):
         self.sag.adjustSize()
         self.sag.move(w - self.sag.width() - 20 + g, 0)
         self.ust.adjustSize()
+        # Yazı tipi genişse pencere, iki kapsül yan yana sığacak kadar geniş kalır
+        gerekli = self.ust.width() + self.sag.width() - 4 * g + 48
+        if gerekli != self.minimumWidth():
+            self.setMinimumWidth(gerekli)
+            self.pencere.en_kucuk_boyut()
         x = min((w - self.ust.width()) // 2, self.sag.x() - self.ust.width() + 2 * g - 8)
         self.ust.move(max(20 - g, x), 0)
         self.alt.adjustSize()

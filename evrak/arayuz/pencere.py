@@ -96,7 +96,6 @@ class Pencere(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("UYAP Evrak Asistanı 3.0 deneme")
-        self.setMinimumSize(940, 600)
         self.setAcceptDrops(True)
         self.ayarlar = ayarlari_yukle()
         self.isler = IsYonetici(self)
@@ -127,6 +126,7 @@ class Pencere(QMainWindow):
         orta.setStretchFactor(1, 1)
         orta.setSizes([320, 860])
         self.setCentralWidget(orta)
+        self.en_kucuk_boyut()
         self._menu()
 
         self.liste.degisti.connect(self.yenile)
@@ -359,6 +359,10 @@ class Pencere(QMainWindow):
         self._guncelleme_isi.baslat("", lambda _: guncelleme.yeni_surum(), goster)
 
     # ---------------------------------------------------------------- pencere olayları
+    def en_kucuk_boyut(self):
+        orta = self.centralWidget()
+        self.setMinimumSize(max(940, orta.minimumSizeHint().width() if orta else 0), 600)
+
     def zemin_resmi(self):
         if self._zemin is None or self._zemin.deviceIndependentSize().toSize() != self.size():
             self._zemin = zemin(self.size(), self.devicePixelRatioF())

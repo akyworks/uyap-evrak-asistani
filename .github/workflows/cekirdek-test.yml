@@ -1,0 +1,29 @@
+# 3.0 çekirdeğinin testleri. Paket üretmez, sürüm yayınlamaz.
+name: Çekirdek testleri
+
+on:
+  push:
+    branches: [main]
+    paths: ["evrak/**", "testler/**", ".github/workflows/cekirdek-test.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pymupdf==1.28.2 Pillow==12.3.0 python_docx==1.2.0 docx2pdf==0.1.8 pytest
+      - run: python -m pytest -q testler

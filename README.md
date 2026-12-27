@@ -5,7 +5,7 @@
 
 Avukatlar, hukuk büroları ve adliye personeli için evrak programı. PDF, UDF, Word, TIFF ve fotoğrafları tek pencerede açar, düzenler, birleştirir ve dönüştürür. Bütün işlemler bilgisayarınızda yapılır; evrakınız internete gönderilmez.
 
-![UYAP Evrak Asistanı](ekran.png)
+![Filigran, Aslı Gibidir kaşesi, PDF şifreleme, karartma, birleştirme ve taranmış evrakta arama](tanitim.webp)
 
 ## İndirme
 
@@ -24,6 +24,8 @@ macOS 12, 13 ya da 14.4'ten eski bir macOS 14 kullanıyorsanız [2.2.0 sürümü
 2.x kullanıyorsanız yeni dosyayı eskisinin yerine koymanız yeterlidir; ayarlarınız korunur.
 
 ## Özellikler
+
+![UYAP Evrak Asistanı](ekran.png)
 
 **Evrakı okuma ve düzenleme**
 - PDF, UDF, TIFF ve fotoğrafları aynı pencerede açma, büyüteç, belgede arama
